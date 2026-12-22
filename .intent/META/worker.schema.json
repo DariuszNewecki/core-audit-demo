@@ -159,10 +159,6 @@
                             },
                             "minItems": 1,
                             "description": "Per ADR-091 D1. Array of registered artifact_type ids from .intent/artifact_types/ that this sensor observes. Single-element arrays are the common case; multi-element arrays declare joint observation (e.g. [python, test] for sensors that cross-reference instances of multiple types). Cross-validation invariant (ADR-091 D4): every element must appear in that artifact_type's supported_sensors array. The conditional `if class == sensing then required` lands in the top-level allOf block (active after #570 closed 2026-06-05)."
-                        },
-                        "notes": {
-                            "type": "string",
-                            "maxLength": 1000
                         }
                     }
                 },
@@ -181,7 +177,7 @@
                         "max_interval": {
                             "type": "integer",
                             "minimum": 10,
-                            "description": "Cycle cap — maximum seconds between consecutive cycle starts (and equivalently between heartbeats, since each cycle begins with a heartbeat). Per ADR-103: the runtime enforces this via `sleep(max(max_interval - elapsed, 0))`, so next cycle starts at `max(elapsed, max_interval)`. The operator declares the cadence; the runtime adapts sleep to honor it. When observed cycle exceeds this cap (× 1.1 jitter tolerance), `runtime.worker_max_interval_within_observed` fires — meaning real work has grown past the cap, not that the rule is too tight."
+                            "description": "Cycle cap — maximum seconds between consecutive cycle starts (and equivalently between heartbeats, since each cycle begins with a heartbeat). Per ADR-103: the runtime enforces this via `sleep(max(max_interval - elapsed, 0))`, so next cycle starts at `max(elapsed, max_interval)`. The operator declares the cadence; the runtime adapts sleep to honor it. An observed cycle longer than this cap means real work has grown past the cap; the next cycle then starts immediately."
                         },
                         "glide_off": {
                             "type": "integer",
@@ -250,13 +246,14 @@
         },
         "config": {
             "type": "object",
-            "description": "Worker-specific runtime configuration read by the worker via self._declaration.get('config', {}). Values are not passed to the constructor — they are read directly from the declaration at runtime.",
+            "description": "Worker-specific runtime configuration read by the worker via self._declaration.get('config', {}). Values are not passed to the constructor — they are read directly from the declaration at runtime. Arrays of scalars are permitted for multi-value config (e.g. catalog_names).",
             "additionalProperties": {
                 "anyOf": [
                     {"type": "string"},
                     {"type": "boolean"},
                     {"type": "integer"},
-                    {"type": "number"}
+                    {"type": "number"},
+                    {"type": "array"}
                 ]
             }
         }
